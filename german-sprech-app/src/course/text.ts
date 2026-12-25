@@ -3,7 +3,8 @@ import { units } from './index';
 
 export const stripPunctuation = (s: string) => s.replace(/[.,!?;:…"„“”()]/g, ' ').replace(/\s+/g, ' ').trim();
 export const normalize = (s: string) => stripPunctuation(s).replace(/['’]/g, '').toLocaleLowerCase('de-DE');
-const wordsOf = (s: string) => normalize(s).split(' ').filter(Boolean);
+/** "gern" and "gerne" are the same word. */
+const wordsOf = (s: string) => normalize(s).split(' ').filter(Boolean).map((w) => (w === 'gerne' ? 'gern' : w));
 
 /** ä→ae, ß→ss … so answers typed on a Turkish keyboard are understood. */
 export const foldUmlauts = (s: string) => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');

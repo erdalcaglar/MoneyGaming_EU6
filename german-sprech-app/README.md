@@ -4,9 +4,9 @@ Türkçe konuşanlara Almancayı **konuşturarak** öğreten ders uygulaması. T
 
 ## Ne var içinde?
 
-- **Öğren.** Kurs bir metro haritası gibi: 16 hat (ünite), her hatta 3 ders ve bir hat sonu sınavı. A1'de 8, A2'de 4, B1'de 4 hat. Toplam 48 ders, 240 cümle, 144 gramer sorusu.
+- **Öğren.** Kurs bir metro haritası gibi: 24 hat (ünite), her hatta 3 ders ve bir hat sonu sınavı. A1'de 8; A2, B1, B2 ve C1'de dörder hat. Toplam 72 ders, 360 cümle, 216 gramer sorusu.
 - **Pratik.** Aralıklı tekrar (Türkçesini gör, Almancasını söyle), "1 dakika konuş" akıcılık turu, hatalarım, cümle atölyesi (kendi cümleni kur, gramer motoru denetlesin), günlük ifadeler ve sözlük.
-- **Sınav.** A1, A2 ve B1 için Lesen, Hören, Schreiben, Sprechen. Goethe ve telc sınavlarının bölümlerine göre hazırlanmış özgün metinler; bu kurumlarla bağlantısı yoktur.
+- **Sınav.** A1'den C1'e her seviye için Lesen, Hören, Schreiben, Sprechen. Goethe ve telc sınavlarının bölümlerine göre hazırlanmış özgün metinler; bu kurumlarla bağlantısı yoktur.
 - **Profil.** Seri, haftalık görünüm, günlük hedef, gündüz/gece teması.
 
 ## Bir ders nasıl işliyor?
@@ -25,7 +25,7 @@ Arkasındaki ilkeler:
 
 ## İçerik ekleme
 
-`src/course/a1.ts`, `a2.ts`, `b1.ts`. Bir ders düz metindir:
+`src/course/a1.ts`, `a2.ts`, `b1.ts`, `b2.ts`, `c1.ts`. Sınav metinleri `src/exam/` içinde. Bir ders düz metindir:
 
 ```
 Im Café | Kafede
@@ -43,7 +43,7 @@ r Was möchten Sie trinken? | Ne içmek istersiniz? | Einen Tee, bitte. | Ich es
 ```bash
 cd german-sprech-app
 npm install
-npm test            # 175 test: içerik, alıştırma üretimi, cevap denetimi, tekrar, gramer motoru
+npm test            # 241 test: içerik, alıştırma üretimi, cevap denetimi, tekrar, gramer motoru
 npm run typecheck
 npm start           # telefonda Expo Go ile QR kodu tara
 npm run web         # tarayıcıda aç

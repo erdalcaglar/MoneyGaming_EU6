@@ -1,4 +1,4 @@
-export type Level = 'A1' | 'A2' | 'B1' | 'C1';
+export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 export type Gender = 'der' | 'die' | 'das';
 export type Case = 'nominativ' | 'akkusativ' | 'dativ';
 export type Auxiliary = 'haben' | 'sein';

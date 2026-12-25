@@ -1,4 +1,5 @@
 import { CourseLevel } from '../course/types';
+import { upperExams } from './upper';
 
 /**
  * Practice for the four parts every German certificate exam shares. All texts
@@ -288,6 +289,7 @@ export const exams: ExamSet[] = [
       },
     ],
   },
+  ...upperExams,
 ];
 
 export type Part = 'lesen' | 'hoeren' | 'schreiben' | 'sprechen';
@@ -300,7 +302,7 @@ export const PARTS: { key: Part; de: string; tr: string }[] = [
 
 /** What a learner without a teacher can check in their own text. */
 export const WRITING_CHECKS = [
-  'Hitap ve kapanış var',
+  'Girişi ve kapanışı var (mektupta: hitap ve selam)',
   'Her cümlede fiil doğru yerde (düz cümlede 2., weil/dass ile en sonda)',
   'İsimler büyük harfle başlıyor',
 ];

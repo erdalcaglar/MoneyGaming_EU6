@@ -1,6 +1,8 @@
 import { A1 } from './a1';
 import { A2 } from './a2';
 import { B1 } from './b1';
+import { B2 } from './b2';
+import { C1 } from './c1';
 import { CourseLevel, Gap, Lesson, Unit } from './types';
 
 interface RawUnit {
@@ -60,8 +62,16 @@ function build(level: CourseLevel, raw: readonly RawUnit[], firstLine: number): 
   }));
 }
 
-export const units: Unit[] = [...build('A1', A1, 1), ...build('A2', A2, A1.length + 1), ...build('B1', B1, A1.length + A2.length + 1)];
-export const LEVELS: CourseLevel[] = ['A1', 'A2', 'B1'];
+const COURSE: [CourseLevel, readonly RawUnit[]][] = [
+  ['A1', A1],
+  ['A2', A2],
+  ['B1', B1],
+  ['B2', B2],
+  ['C1', C1],
+];
+export const LEVELS: CourseLevel[] = COURSE.map(([level]) => level);
+/** Lines are numbered through all levels. */
+export const units: Unit[] = COURSE.flatMap(([level, raw], i) => build(level, raw, 1 + COURSE.slice(0, i).reduce((n, [, r]) => n + r.length, 0)));
 
 /** The last stop of every line: a mixed check over the whole unit. */
 export const checkpointId = (unit: Unit) => `${unit.id}-check`;

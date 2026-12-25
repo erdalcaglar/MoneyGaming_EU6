@@ -8,8 +8,10 @@ import { addDays, dueCards, newCard, rate, streakOf } from '../srs';
 describe('course content', () => {
   const lessons = units.flatMap((u) => u.lessons);
 
-  it('has 16 lines with unique station ids', () => {
-    expect(units).toHaveLength(16);
+  it('has 24 lines, numbered through, with unique station ids', () => {
+    expect(units).toHaveLength(24);
+    expect(units.map((u) => u.line)).toEqual(units.map((_, i) => i + 1));
+    expect(units.map((u) => u.id)).toEqual(units.map((_, i) => `u${i + 1}`));
     expect(new Set(allStations.map((s) => s.id)).size).toBe(allStations.length);
     units.forEach((u) => expect(stationsOf(u)).toHaveLength(4));
   });
@@ -34,6 +36,13 @@ describe('course content', () => {
       expect(p.tr).toBeTruthy();
     });
   });
+});
+
+it('never teaches the same sentence twice or gives one Turkish prompt two answers', () => {
+  const phrases = units.flatMap((u) => u.lessons.flatMap((l) => l.phrases));
+  const twice = (list: string[]) => list.filter((x, i) => list.indexOf(x) !== i);
+  expect(twice(phrases.map((p) => normalize(p.de[0])))).toEqual([]);
+  expect(twice(phrases.map((p) => p.tr))).toEqual([]);
 });
 
 describe('exercise generator', () => {
@@ -117,6 +126,10 @@ describe('typed answers', () => {
     expect(gradeTyped('Ich habe einen Hunger', ['Ich habe keinen Hunger.'])).toBe('wrong');
     expect(gradeTyped('Ich hatte gern einen Hund', ['Ich hätte gern einen Hund.'])).toBe('wrong');
     expect(gradeTyped('Konnten Sie mir helfen', ['Könnten Sie mir helfen?'])).toBe('wrong');
+  });
+  it('takes gern and gerne as the same word', () => {
+    expect(gradeTyped('Ich helfe Ihnen gerne', ['Ich helfe Ihnen gern.'])).toBe('right');
+    expect(diagnose('Ich helfe Sie gerne', ['Ich helfe Ihnen gern.'])).toMatch(/Ihnen/i);
   });
   it('names the one thing to fix', () => {
     expect(diagnose('heute ich bin müde', ['Heute bin ich müde.'])).toMatch(/sıra/);

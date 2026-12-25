@@ -20,6 +20,8 @@ export const LEVEL_NOTES: Record<CourseLevel, string> = {
   A1: 'Yeni başlıyorum ya da birkaç kelime biliyorum',
   A2: 'Basit cümleler kurabiliyorum',
   B1: 'Günlük konuları anlatabiliyorum',
+  B2: 'Tartışabiliyor, görüşümü savunabiliyorum',
+  C1: 'Akıcıyım, ince farkları öğrenmek istiyorum',
 };
 
 const Choice: React.FC<{ title: string; note: string; on: boolean; onPress: () => void }> = ({ title, note, on, onPress }) => {
@@ -48,14 +50,15 @@ export const Onboarding: React.FC = () => {
   const [goal, setGoal] = useState(30);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.c.bg }} contentContainerStyle={{ flexGrow: 1 }}>
-      <View style={{ backgroundColor: '#1F5FD0', paddingTop: insets.top + space(10), alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: t.c.bg }}>
+    <ScrollView style={{ flex: 1 }}>
+      <View style={{ backgroundColor: '#1F5FD0', paddingTop: insets.top + space(6), alignItems: 'center' }}>
         <TownSign title="Deutsch Sprechen" sub="Almanca konuşmaya giden hat" />
-        <View style={{ height: space(7) }} />
-        <Tram width={210} />
+        <View style={{ height: space(4) }} />
+        <Tram width={150} />
         <View style={{ height: 10, alignSelf: 'stretch', backgroundColor: '#12161C' }} />
       </View>
-      <View style={{ flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', padding: space(5), paddingTop: space(7), paddingBottom: insets.bottom + space(5), gap: space(5) }}>
+      <View style={{ width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', padding: space(5), gap: space(4) }}>
         <Text style={{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 36, color: t.c.text }}>{step === 0 ? 'Almancan ne durumda?' : 'Ne kadar hızlı gidelim?'}</Text>
         <View style={{ gap: space(3) }} accessibilityRole="radiogroup">
           {step === 0
@@ -63,9 +66,12 @@ export const Onboarding: React.FC = () => {
             : GOALS.map((g) => <Choice key={g.xp} title={g.label} note={g.note} on={goal === g.xp} onPress={() => setGoal(g.xp)} />)}
         </View>
         <Text style={{ fontSize: 16, lineHeight: 23, color: t.c.textMuted }}>{step === 0 ? 'Diğer seviyeler de açık kalır, istediğin zaman geçebilirsin.' : 'Bir ders yaklaşık on dakika sürer. Hedefini sonra değiştirebilirsin.'}</Text>
-        <View style={{ flex: 1 }} />
-        <Button label={step === 0 ? 'Devam' : 'Yola çık'} onPress={() => (step === 0 ? setStep(1) : finishOnboarding(level, goal))} />
       </View>
     </ScrollView>
+      {/* always in reach, however many levels there are */}
+      <View style={{ width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: space(5), paddingTop: space(3), paddingBottom: insets.bottom + space(5) }}>
+        <Button label={step === 0 ? 'Devam' : 'Yola çık'} onPress={() => (step === 0 ? setStep(1) : finishOnboarding(level, goal))} />
+      </View>
+    </View>
   );
 };
