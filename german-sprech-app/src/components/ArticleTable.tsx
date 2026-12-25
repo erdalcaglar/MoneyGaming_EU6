@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { WordChip } from './WordChip';
 import { ArticleDef, definiteArticles, indefiniteArticles } from '../data/articles';
 import { Case, Gender } from '../data/types';

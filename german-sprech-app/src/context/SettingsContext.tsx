@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform, StyleSheet, useColorScheme } from 'react-native';
+import { Platform, TextStyle, useColorScheme, ViewStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { palettes, Scheme, Theme } from '../theme';
 
@@ -66,8 +66,8 @@ export function useTheme(): Theme {
   return useSettings().theme;
 }
 
-/** Theme-aware StyleSheet: `const s = useStyles(makeStyles)`. */
-export function useStyles<T extends StyleSheet.NamedStyles<T>>(factory: (t: Theme) => T): T {
+/** Theme-aware styles: `const s = useStyles(makeStyles)`. */
+export function useStyles<T extends Record<string, ViewStyle | TextStyle>>(factory: (t: Theme) => T): T {
   const theme = useTheme();
-  return useMemo(() => StyleSheet.create(factory(theme)), [factory, theme]);
+  return useMemo(() => factory(theme), [factory, theme]);
 }

@@ -56,8 +56,7 @@ export function slugify(text: string): string {
     .replace(/^_+|_+$/g, '');
 }
 
-let customIdCounter = 0;
 export function makeCustomId(prefix: string, text: string): string {
-  customIdCounter += 1;
-  return `custom_${prefix}_${slugify(text) || 'wort'}_${customIdCounter}`;
+  // Time-based, so ids stay unique across app restarts (a counter would start over).
+  return `custom_${prefix}_${slugify(text) || 'wort'}_${Date.now().toString(36)}`;
 }

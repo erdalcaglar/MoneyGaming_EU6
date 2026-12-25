@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, PressableStateCallbackType, Text } from 'react-native';
+import { Pressable, PressableStateCallbackType } from 'react-native';
+import { Text } from './Text';
 import { useTheme } from '../context/SettingsContext';
 import { fonts, radius, space, ToneKey } from '../theme';
 

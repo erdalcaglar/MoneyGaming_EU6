@@ -1,116 +1,98 @@
 import React, { useState } from 'react';
-import { Pressable, PressableStateCallbackType, Text, View } from 'react-native';
+import { Pressable, PressableStateCallbackType, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../components/Icon';
+import { Text } from '../components/Text';
+import { Tram } from '../components/Tram';
 import { useIsWide } from '../components/ui';
+import { useProgress } from '../context/ProgressContext';
 import { useTheme } from '../context/SettingsContext';
-import { CONTENT_MAX_WIDTH, fonts, radius, space } from '../theme';
+import { fonts, radius, space } from '../theme';
+import { ExamTab } from './ExamTab';
+import { LearnTab } from './LearnTab';
+import { Onboarding } from './Onboarding';
 import { PracticeTab } from './PracticeTab';
-import { WordsTab } from './WordsTab';
-import { ExpressionsTab } from './ExpressionsTab';
-import { SettingsTab } from './SettingsTab';
+import { ProfileTab } from './ProfileTab';
 
-type PressState = PressableStateCallbackType & { hovered?: boolean; focused?: boolean };
-type TabKey = 'practice' | 'words' | 'expressions' | 'settings';
+type PressState = PressableStateCallbackType & { hovered?: boolean };
+type TabKey = 'learn' | 'practice' | 'exam' | 'profile';
 
 const TABS: { key: TabKey; label: string; icon: IconName }[] = [
-  { key: 'practice', label: 'Pratik', icon: 'practice' },
-  { key: 'words', label: 'Kelimeler', icon: 'book' },
-  { key: 'expressions', label: 'İfadeler', icon: 'chat' },
-  { key: 'settings', label: 'Ayarlar', icon: 'settings' },
+  { key: 'learn', label: 'Öğren', icon: 'map' },
+  { key: 'practice', label: 'Pratik', icon: 'repeat' },
+  { key: 'exam', label: 'Sınav', icon: 'exam' },
+  { key: 'profile', label: 'Profil', icon: 'user' },
 ];
 
-/**
- * Home of the app: four destinations. On phones they sit in a bottom tab
- * bar; on wide screens (desktop browsers, tablets in landscape) the same
- * destinations move to a side rail and the content stays a readable column.
- */
+/** Bottom tabs on phones, a side rail on wide screens. */
 export const MainShell: React.FC = () => {
   const t = useTheme();
   const wide = useIsWide();
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<TabKey>('practice');
+  const { loaded, onboarded, due } = useProgress();
+  const [tab, setTab] = useState<TabKey>('learn');
+
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: t.c.bg }} />;
+  if (!onboarded) return <Onboarding />;
 
   const content = (
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <View style={{ flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH }}>
-        {tab === 'practice' ? <PracticeTab /> : null}
-        {tab === 'words' ? <WordsTab /> : null}
-        {tab === 'expressions' ? <ExpressionsTab /> : null}
-        {tab === 'settings' ? <SettingsTab /> : null}
-      </View>
+    <View style={{ flex: 1 }}>
+      {tab === 'learn' ? <LearnTab /> : null}
+      {tab === 'practice' ? <PracticeTab /> : null}
+      {tab === 'exam' ? <ExamTab /> : null}
+      {tab === 'profile' ? <ProfileTab /> : null}
     </View>
   );
+  const badge = (key: TabKey) => (key === 'practice' && due.length > 0 ? due.length : 0);
+
+  const item = (x: (typeof TABS)[number]) => {
+    const active = x.key === tab;
+    const n = badge(x.key);
+    return (
+      <Pressable
+        key={x.key}
+        onPress={() => setTab(x.key)}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: active }}
+        accessibilityLabel={n ? `${x.label}, ${n} tekrar bekliyor` : x.label}
+        style={(p: PressState) =>
+          wide
+            ? { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 52, paddingHorizontal: space(4), borderRadius: radius.control, backgroundColor: active ? t.c.primary : p.hovered ? t.c.surfaceAlt : 'transparent' }
+            : { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 3 }
+        }
+      >
+        <View style={wide ? undefined : { paddingHorizontal: space(4), paddingVertical: 3, borderRadius: 16, backgroundColor: active ? t.c.primary : 'transparent' }}>
+          <Icon name={x.icon} size={23} color={active ? t.c.onPrimary : t.c.textMuted} strokeWidth={active ? 2.400 : 2} />
+          {n ? (
+            <View style={{ position: 'absolute', top: wide ? -7 : -4, right: wide ? -9 : 4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#C4302B', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 12, lineHeight: 15, fontWeight: '700', color: '#FFFFFF' }}>{n > 99 ? '99' : n}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Text style={{ fontSize: wide ? 18 : 13, fontWeight: active ? '700' : '500', color: active ? (wide ? t.c.onPrimary : t.c.text) : t.c.textMuted }}>{x.label}</Text>
+      </Pressable>
+    );
+  };
 
   if (wide) {
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: t.c.bg }}>
-        <View style={{ width: 256, backgroundColor: t.c.surface, borderRightWidth: 1, borderRightColor: t.c.border, padding: space(4), paddingTop: space(6) + insets.top, gap: space(1) }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(2), marginBottom: space(6) }}>
-            <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: t.c.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.deBold, fontSize: 22, lineHeight: 26, color: t.c.onPrimary }}>ß</Text>
-            </View>
-            <Text style={{ fontFamily: fonts.deBold, fontSize: 17, color: t.c.text }}>Deutsch Sprechen</Text>
+        <View style={{ width: 236, borderRightWidth: 1, borderRightColor: t.c.border, padding: space(4), paddingTop: space(6) + insets.top, gap: space(1.500) }} accessibilityRole="tablist">
+          <View style={{ paddingHorizontal: space(2), marginBottom: space(6), gap: space(2) }}>
+            <Tram width={92} />
+            <Text style={{ fontFamily: fonts.sign, fontSize: 24, color: t.c.text }}>Deutsch Sprechen</Text>
           </View>
-          {TABS.map((item) => {
-            const active = item.key === tab;
-            return (
-              <Pressable
-                key={item.key}
-                onPress={() => setTab(item.key)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                style={(state: PressState) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: space(3),
-                  minHeight: 44,
-                  paddingHorizontal: space(3),
-                  borderRadius: radius.control,
-                  backgroundColor: active ? t.c.surfaceAlt : state.hovered ? t.c.bg : 'transparent',
-                  borderWidth: 2,
-                  borderColor: 'transparent',
-                })}
-              >
-                <Icon name={item.icon} size={20} color={active ? t.c.text : t.c.textMuted} />
-                <Text style={{ fontSize: 15, fontWeight: active ? '700' : '500', color: active ? t.c.text : t.c.textMuted }}>{item.label}</Text>
-              </Pressable>
-            );
-          })}
+          {TABS.map(item)}
         </View>
-        <View style={{ flex: 1, paddingTop: insets.top }}>{content}</View>
+        {content}
       </View>
     );
   }
-
   return (
-    <View style={{ flex: 1, backgroundColor: t.c.bg, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: t.c.bg }}>
       {content}
-      <View style={{ flexDirection: 'row', backgroundColor: t.c.surface, borderTopWidth: 1, borderTopColor: t.c.border, paddingBottom: insets.bottom, paddingHorizontal: space(2) }} accessibilityRole="tablist">
-        {TABS.map((item) => {
-          const active = item.key === tab;
-          return (
-            <Pressable
-              key={item.key}
-              onPress={() => setTab(item.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              style={(state: PressState) => ({
-                flex: 1,
-                minHeight: 58,
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 3,
-                borderRadius: radius.control,
-                borderWidth: 2,
-                borderColor: 'transparent',
-              })}
-            >
-              <Icon name={item.icon} size={22} color={active ? t.c.text : t.c.textMuted} strokeWidth={active ? 2.4 : 2} />
-              <Text style={{ fontSize: 11, fontWeight: active ? '700' : '500', color: active ? t.c.text : t.c.textMuted }}>{item.label}</Text>
-            </Pressable>
-          );
-        })}
+      <View style={{ flexDirection: 'row', backgroundColor: t.c.bg, borderTopWidth: 1, borderTopColor: t.c.border, paddingBottom: insets.bottom }} accessibilityRole="tablist">
+        {TABS.map(item)}
       </View>
     </View>
   );

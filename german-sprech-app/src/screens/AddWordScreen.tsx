@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '../components/Text';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList, WordCategory } from '../navigation/types';
 import { Icon } from '../components/Icon';
@@ -45,7 +46,7 @@ const Input: React.FC<{ value: string; onChangeText: (v: string) => void; placeh
         paddingHorizontal: space(3),
         color: t.c.text,
         fontSize: 16,
-        fontFamily: german ? fonts.de : undefined,
+        fontFamily: german ? fonts.de : fonts.body,
       }}
     />
   );

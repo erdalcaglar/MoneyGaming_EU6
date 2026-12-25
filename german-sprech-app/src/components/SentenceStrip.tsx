@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { WordChip } from './WordChip';
 import { SentenceToken } from '../engine/tokens';
 import { chipLabels } from '../engine/display';

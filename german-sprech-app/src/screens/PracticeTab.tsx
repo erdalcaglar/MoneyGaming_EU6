@@ -1,90 +1,49 @@
 import React from 'react';
-import { Pressable, PressableStateCallbackType, ScrollView, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { BuilderMode, RootStackParamList } from '../navigation/types';
-import { Icon } from '../components/Icon';
-import { Button, ScreenTitle, SectionLabel } from '../components/ui';
+import type { RootStackParamList } from '../navigation/types';
+import { RowLink } from '../components/RowLink';
+import { TabPage } from '../components/TabPage';
+import { Text } from '../components/Text';
+import { Button } from '../components/ui';
 import { useProgress } from '../context/ProgressContext';
 import { useTheme } from '../context/SettingsContext';
+import { FLUENCY_CARDS } from './FluencyScreen';
 import { fonts, radius, space } from '../theme';
-
-type PressState = PressableStateCallbackType & { hovered?: boolean; focused?: boolean };
-
-const LESSONS: { mode: BuilderMode; level: string; title: string; example: string }[] = [
-  { mode: 'simple', level: 'A1', title: 'Basit cümleler', example: 'Ich trinke Wasser.' },
-  { mode: 'question', level: 'A1', title: 'Soru sor', example: 'Wo arbeitest du?' },
-  { mode: 'perfekt', level: 'A2', title: 'Geçmiş zaman', example: 'Ich bin gekommen.' },
-  { mode: 'modal', level: 'A2', title: 'Modal fiiller', example: 'Ich kann tanzen.' },
-  { mode: 'subordinate', level: 'B1', title: 'weil ve dass', example: '…, weil ich glücklich bin.' },
-];
 
 export const PracticeTab: React.FC = () => {
   const t = useTheme();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { correctCount, wrongCount, streak } = useProgress();
-  const total = correctCount + wrongCount;
-
-  const stats = [
-    { value: String(streak), label: 'gün seri' },
-    { value: String(total), label: 'cümle' },
-    { value: total > 0 ? `%${Math.round((correctCount / total) * 100)}` : '–', label: 'doğru' },
-  ];
+  const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { due, cards, mistakes } = useProgress();
+  const total = Object.keys(cards).length;
+  const has = due.length > 0;
 
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: space(4), paddingBottom: space(8), gap: space(6) }}>
-      <ScreenTitle title="Hallo!" subtitle="Kelimeleri seç, cümleni kur, gramerini anında gör." />
-
-      <View style={{ backgroundColor: t.c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: t.c.border, padding: space(5), gap: space(4), marginTop: -space(4) }}>
+    <TabPage title="Pratik">
+      <View style={{ backgroundColor: has ? '#1F5FD0' : t.c.surfaceAlt, borderRadius: radius.card, padding: space(5), gap: space(4) }}>
         <View style={{ gap: space(1) }}>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: t.c.text }}>Serbest pratik</Text>
-          <Text style={{ fontSize: 14, lineHeight: 20, color: t.c.textMuted }}>Bütün kelimeler açık. İstediğin cümleyi kur; uygulama yapısını kendi anlar.</Text>
+          <Text style={{ fontFamily: fonts.sign, fontSize: has ? 44 : 26, lineHeight: has ? 50 : 32, color: has ? '#FFFFFF' : t.c.text }}>{has ? `${due.length} cümle` : total ? 'Bugünlük tekrar bitti' : 'Tekrar desten boş'}</Text>
+          <Text style={{ fontSize: 17, lineHeight: 24, color: has ? '#FFFFFF' : t.c.textMuted }}>
+            {has ? 'Türkçesini gör, Almancasını sesli söyle. Tam unutmak üzereyken hatırladığın cümle kalıcı olur.' : total ? 'Yarın yenileri gelecek. İstersen aşağıdakilerle devam et.' : 'Bitirdiğin her dersin cümleleri buraya gelir ve doğru zamanda sorulur.'}
+          </Text>
         </View>
-        <Button label="Cümle kur" icon="practice" onPress={() => navigation.navigate('Builder', { mode: 'free' })} />
+        {has ? <Button label="Tekrara başla" onPress={() => nav.navigate('Review')} /> : null}
       </View>
 
-      <View style={{ gap: space(3) }}>
-        <SectionLabel>Adım adım</SectionLabel>
-        <View style={{ backgroundColor: t.c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: t.c.border, overflow: 'hidden' }}>
-          {LESSONS.map((lesson, i) => (
-            <Pressable
-              key={lesson.mode}
-              onPress={() => navigation.navigate('Builder', { mode: lesson.mode })}
-              accessibilityRole="button"
-              accessibilityLabel={`${lesson.title}, seviye ${lesson.level}`}
-              style={(state: PressState) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space(3),
-                paddingHorizontal: space(4),
-                minHeight: 68,
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: t.c.border,
-                backgroundColor: state.pressed || state.hovered ? t.c.surfaceAlt : 'transparent',
-              })}
-            >
-              <Text style={{ width: 28, fontSize: 13, fontWeight: '700', color: t.c.textMuted, fontVariant: ['tabular-nums'] }}>{lesson.level}</Text>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 16, fontWeight: '600', color: t.c.text }}>{lesson.title}</Text>
-                <Text style={{ fontFamily: fonts.de, fontSize: 14, color: t.c.textMuted }}>{lesson.example}</Text>
-              </View>
-              <Icon name="chevronRight" size={18} color={t.c.textMuted} />
-            </Pressable>
-          ))}
-        </View>
+      <View>
+        <RowLink
+          icon="clock"
+          title="1 dakika konuş"
+          note={total >= FLUENCY_CARDS ? 'Bildiğin cümleleri süreye karşı, iki tur' : `Destende ${FLUENCY_CARDS} cümle olunca açılır`}
+          disabled={total < FLUENCY_CARDS}
+          onPress={() => nav.navigate('Fluency')}
+        />
+        <RowLink icon="alert" title="Hatalarım" note={mistakes.length ? 'Derslerde takıldıkların' : 'Bekleyen hata yok'} right={mistakes.length ? String(mistakes.length) : undefined} disabled={!mistakes.length} onPress={() => nav.navigate('Lesson', { stationId: 'mistakes' })} />
+        <RowLink icon="practice" title="Cümle atölyesi" note="Kelimeleri kendin seç, cümleni denetlet" onPress={() => nav.navigate('Workshop')} />
+        <RowLink icon="chat" title="Günlük ifadeler" note="Şaşırma, onay, selam ve kökenleri" onPress={() => nav.navigate('Expressions')} />
+        <RowLink icon="book" title="Sözlük" note="Bütün kelimeler; kendi kelimeni de ekle" onPress={() => nav.navigate('Words')} />
       </View>
-
-      <View style={{ gap: space(3) }}>
-        <SectionLabel>İlerlemen</SectionLabel>
-        <View style={{ flexDirection: 'row', gap: space(3) }}>
-          {stats.map((stat) => (
-            <View key={stat.label} style={{ flex: 1, backgroundColor: t.c.surface, borderRadius: radius.card, borderWidth: 1, borderColor: t.c.border, padding: space(4), gap: 2 }}>
-              <Text style={{ fontFamily: fonts.deBold, fontSize: 24, color: t.c.text, fontVariant: ['tabular-nums'] }}>{stat.value}</Text>
-              <Text style={{ fontSize: 13, color: t.c.textMuted }}>{stat.label}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-    </ScrollView>
+    </TabPage>
   );
 };

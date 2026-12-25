@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '../components/Text';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BuilderMode, RootStackParamList, WordCategory } from '../navigation/types';
 import { ArticleTable } from '../components/ArticleTable';

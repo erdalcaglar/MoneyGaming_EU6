@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, Pressable, PressableStateCallbackType, ScrollView, StyleProp, Text, TextInput, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Modal, Pressable, PressableStateCallbackType, ScrollView, StyleProp, TextInput, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Text } from './Text';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStyles, useTheme } from '../context/SettingsContext';
 import { CONTENT_MAX_WIDTH, fonts, radius, space, Theme, WIDE_BREAKPOINT } from '../theme';
@@ -254,7 +255,7 @@ export const SearchField: React.FC<{ value: string; onChangeText: (v: string) =>
         placeholderTextColor={t.c.textMuted}
         autoCapitalize="none"
         autoCorrect={false}
-        style={{ flex: 1, color: t.c.text, fontSize: 15, paddingVertical: space(2) }}
+        style={{ flex: 1, minWidth: 0, color: t.c.text, fontFamily: fonts.body, fontSize: 17, paddingVertical: space(2) }}
       />
       {value ? <IconButton icon="close" label="Aramayı temizle" onPress={() => onChangeText('')} size={16} /> : null}
     </View>

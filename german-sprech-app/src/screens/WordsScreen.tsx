@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { Text } from '../components/Text';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/types';
@@ -8,7 +9,7 @@ import { verbsC1 } from '../data/verbsC1';
 import { nouns } from '../data/nouns';
 import { adjectives } from '../data/adjectives';
 import { Gender } from '../data/types';
-import { IconButton, ScreenTitle, SearchField, Segmented } from '../components/ui';
+import { IconButton, Page, SearchField, Segmented, TopBar } from '../components/ui';
 import { speakGerman } from '../components/speak';
 import { useProgress } from '../context/ProgressContext';
 import { useCustomVocab } from '../context/CustomVocabContext';
@@ -26,7 +27,7 @@ interface Row {
   isCustom: boolean;
 }
 
-export const WordsTab: React.FC = () => {
+export const WordsScreen: React.FC = () => {
   const t = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [category, setCategory] = useState<Category>('fiil');
@@ -53,13 +54,7 @@ export const WordsTab: React.FC = () => {
   }
 
   const header = (
-    <View style={{ gap: space(3), paddingBottom: space(3) }}>
-      <ScreenTitle
-        title="Kelimeler"
-        subtitle={`${filtered.length} kelime`}
-        right={<IconButton icon="plus" label="Kelime ekle" color={t.c.text} onPress={() => navigation.navigate('AddWord', { initialCategory: category === 'c1' ? 'fiil' : category })} />}
-      />
-      <View style={{ marginTop: -space(3) }}>
+    <View style={{ gap: space(3), paddingVertical: space(4) }}>
         <Segmented
           value={category}
           onChange={setCategory}
@@ -70,12 +65,17 @@ export const WordsTab: React.FC = () => {
             { value: 'c1', label: 'C1 fiil' },
           ]}
         />
-      </View>
       <SearchField value={search} onChangeText={setSearch} placeholder="Almanca ya da Türkçe ara" />
     </View>
   );
 
   return (
+    <Page edges={['top', 'bottom']}>
+      <TopBar
+        title="Sözlük"
+        onBack={() => navigation.goBack()}
+        right={<IconButton icon="plus" label="Kelime ekle" color={t.c.text} onPress={() => navigation.navigate('AddWord', { initialCategory: category === 'c1' ? 'fiil' : category })} />}
+      />
     <FlatList
       data={filtered}
       keyExtractor={(item) => item.id}
@@ -117,5 +117,6 @@ export const WordsTab: React.FC = () => {
         </View>
       )}
     />
+    </Page>
   );
 };

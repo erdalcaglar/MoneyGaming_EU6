@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { allVerbs } from '../data';
 import { ALL_PERSONS, conjugatePresent, partizipII, Person, PERSON_PRONOUN } from '../engine/conjugate';
 import { VerbToken } from '../engine/tokens';

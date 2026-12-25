@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../components/Text';
 import { expressions } from '../data/expressions';
 import { ExpressionEntry } from '../data/types';
 import { Icon } from '../components/Icon';
-import { IconButton, Pills, ScreenTitle } from '../components/ui';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/types';
+import { IconButton, Page, Pills, TopBar } from '../components/ui';
 import { speakGerman } from '../components/speak';
 import { useTheme } from '../context/SettingsContext';
 import { fonts, radius, space } from '../theme';
@@ -41,18 +44,20 @@ const ExpressionCard: React.FC<{ item: ExpressionEntry }> = ({ item }) => {
   );
 };
 
-export const ExpressionsTab: React.FC = () => {
+export const ExpressionsScreen: React.FC<NativeStackScreenProps<RootStackParamList, 'Expressions'>> = ({ navigation }) => {
   const [filter, setFilter] = useState<Filter>('all');
   const shown = filter === 'all' ? expressions : expressions.filter((e) => e.category === filter);
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: space(4), paddingBottom: space(8), gap: space(3) }}>
-      <ScreenTitle title="İfadeler" subtitle="Günlük konuşmada kalıp olarak kullanılan, kelime kelime kurulmayan tepkiler." />
-      <View style={{ marginTop: -space(3), marginBottom: space(1) }}>
+    <Page edges={['top', 'bottom']}>
+      <TopBar title="Günlük ifadeler" onBack={() => navigation.goBack()} />
+    <ScrollView contentContainerStyle={{ padding: space(4), paddingBottom: space(8), gap: space(3) }}>
+      <View style={{ marginBottom: space(1) }}>
         <Pills options={FILTERS} value={filter} onChange={setFilter} />
       </View>
       {shown.map((e) => (
         <ExpressionCard key={e.id} item={e} />
       ))}
     </ScrollView>
+    </Page>
   );
 };
